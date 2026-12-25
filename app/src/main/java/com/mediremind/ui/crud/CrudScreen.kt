@@ -1,6 +1,10 @@
-package com.mediremind.ui
+package com.mediremind.ui.crud
 
-import androidx.compose.foundation.clickable
+import com.mediremind.data.model.Record
+import com.mediremind.data.model.text
+import com.mediremind.ui.common.DateField
+import com.mediremind.ui.common.TimeField
+import com.mediremind.ui.common.validationError
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -9,19 +13,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mediremind.data.Row
-import com.mediremind.data.text
-import java.io.File
 import java.time.LocalDate
 
 @Composable
 fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) {
     var query by remember { mutableStateOf("") }
-    var form by remember { mutableStateOf<Row?>(null) } // map kosong = data baru
-    var deleting by remember { mutableStateOf<Row?>(null) }
+    var form by remember { mutableStateOf<Record?>(null) } // map kosong = data baru
+    var deleting by remember { mutableStateOf<Record?>(null) }
     LaunchedEffect(query) { vm.load(menu, query) }
 
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp), Arrangement.spacedBy(8.dp)) {
@@ -71,7 +71,7 @@ fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) 
 }
 
 @Composable
-private fun CrudForm(menu: Menu, row: Row, choices: Map<String, List<Row>>, onDismiss: () -> Unit,
+private fun CrudForm(menu: Menu, row: Record, choices: Map<String, List<Record>>, onDismiss: () -> Unit,
                      onSave: (Map<String, Any>) -> Unit) {
     val inputs = menu.inputs.filter { row.isEmpty() || !it.createOnly }
     val values = remember {
@@ -86,10 +86,8 @@ private fun CrudForm(menu: Menu, row: Row, choices: Map<String, List<Row>>, onDi
             }
         }
     }
-    val valid = inputs.all {
-        val v = values[it.key].orEmpty()
-        it.key == "catatan" || (v.isNotBlank() && (it.type != Type.NUMBER || (v.toIntOrNull() ?: 0) > 0))
-    }
+    val valid = inputs.all { it.type == Type.CHOICE && !values[it.key].isNullOrEmpty() ||
+        it.type != Type.CHOICE && validationError(it.key, values[it.key].orEmpty()) == null }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(menu.title) },
@@ -104,7 +102,16 @@ private fun CrudForm(menu: Menu, row: Row, choices: Map<String, List<Row>>, onDi
                                 else "${option.text("nama_obat")} - ${option.text("nama_pasien")}"
                             FilterChip(values[input.key] == id, { values[input.key] = id }, label = { Text(name) })
                         }
-                    } else OutlinedTextField(values[input.key].orEmpty(), { values[input.key] = it }, label = { Text(input.label) })
+                    } else if (input.key == "tanggal_mulai") {
+                        DateField("Tanggal mulai", values[input.key].orEmpty()) { values[input.key] = it }
+                    } else if (input.key == "jam_minum") {
+                        TimeField("Jam minum", values[input.key].orEmpty()) { values[input.key] = it }
+                    } else {
+                        val value = values[input.key].orEmpty()
+                        val error = validationError(input.key, value)
+                        OutlinedTextField(value, { values[input.key] = it }, label = { Text(input.label) },
+                            isError = error != null, supportingText = { error?.let { Text(it) } })
+                    }
                 }
             }
         },
@@ -118,22 +125,4 @@ private fun CrudForm(menu: Menu, row: Row, choices: Map<String, List<Row>>, onDi
         },
         dismissButton = { TextButton(onDismiss) { Text("Batal") } },
     )
-}
-
-/** Membaca kembali laporan CSV yang tersimpan di penyimpanan lokal. */
-@Composable
-fun ReportsScreen(onBack: () -> Unit) {
-    val dir = LocalContext.current.filesDir
-    var files by remember { mutableStateOf(dir.listFiles { f: File -> f.extension == "csv" }.orEmpty().toList()) }
-    var content by remember { mutableStateOf("") }
-    Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp).verticalScroll(rememberScrollState())) {
-        TextButton(onBack) { Text("← Kembali") }
-        Text("Laporan Tersimpan", style = MaterialTheme.typography.headlineSmall)
-        if (files.isEmpty()) Text("Belum ada laporan")
-        files.forEach { file ->
-            Text(file.name, Modifier.fillMaxWidth().clickable { content = file.readText() }.padding(12.dp))
-            TextButton({ file.delete(); files = files - file; content = "" }) { Text("Hapus") }
-        }
-        Text(content)
-    }
 }

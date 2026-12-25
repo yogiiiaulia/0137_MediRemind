@@ -1,16 +1,17 @@
-package com.mediremind.ui
+package com.mediremind.ui.admin
 
+import com.mediremind.data.model.User
+import com.mediremind.data.repository.UserRepository
+import com.mediremind.data.repository.errorMessage
 import android.app.Application
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.mediremind.data.*
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 class UserViewModel(app: Application) : AndroidViewModel(app) {
-    private val api = Network.create(app).create(UserApi::class.java)
-    private val errors = AuthRepository(app)
+    private val repository = UserRepository(app)
     private var job: Job? = null
     var users by mutableStateOf(emptyList<User>())
         private set
@@ -26,21 +27,21 @@ class UserViewModel(app: Application) : AndroidViewModel(app) {
         job?.cancel()
         job = viewModelScope.launch {
             loading = true
-            runCatching { users = api.list(query, role, status).data.orEmpty() }
-                .onFailure { message = errors.errorMessage(it) }
+            runCatching { users = repository.list(query, role, status) }
+                .onFailure { message = errorMessage(it) }
             loading = false
         }
     }
 
     /** id null berarti pengguna baru. */
     fun save(id: Int?, body: Map<String, String>) = change {
-        if (id == null) api.create(body).message else api.update(id, body).message
+        if (id == null) repository.create(body) else repository.update(id, body)
     }
 
-    fun delete(id: Int) = change { api.delete(id).message }
+    fun delete(id: Int) = change { repository.delete(id) }
 
     private fun change(block: suspend () -> String) = viewModelScope.launch {
-        runCatching { message = block() }.onFailure { message = errors.errorMessage(it) }
+        runCatching { message = block() }.onFailure { message = errorMessage(it) }
         load()
     }
 }

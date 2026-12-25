@@ -1,5 +1,12 @@
 package com.mediremind
 
+import com.mediremind.ui.admin.UsersScreen
+import com.mediremind.ui.auth.AuthScreen
+import com.mediremind.ui.auth.AuthViewModel
+import com.mediremind.ui.crud.CrudScreen
+import com.mediremind.ui.crud.menusFor
+import com.mediremind.ui.home.HomeScreen
+import com.mediremind.ui.report.ReportsScreen
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -10,7 +17,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.*
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.compose.*
-import com.mediremind.ui.*
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {

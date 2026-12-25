@@ -1,8 +1,8 @@
-package com.mediremind.data
+package com.mediremind.data.remote
 
+import com.mediremind.data.model.ApiResponse
+import com.mediremind.data.model.User
 import retrofit2.http.*
-
-data class User(val id: Int, val nama: String, val email: String, val role: String, val status: String)
 
 interface UserApi {
     @GET("users") suspend fun list(@Query("q") q: String, @Query("role") role: String, @Query("status") status: String): ApiResponse<List<User>>

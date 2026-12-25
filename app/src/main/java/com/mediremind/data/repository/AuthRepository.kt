@@ -1,32 +1,19 @@
-package com.mediremind.data
+package com.mediremind.data.repository
 
+import com.mediremind.data.local.ACCESS
+import com.mediremind.data.local.NAMA
+import com.mediremind.data.local.ROLE
+import com.mediremind.data.local.REFRESH
+import com.mediremind.data.local.dataStore
+import com.mediremind.data.model.Session
+import com.mediremind.data.remote.AuthApi
 import android.content.Context
 import androidx.datastore.preferences.core.*
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import org.json.JSONObject
-import retrofit2.HttpException
 import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
-import retrofit2.http.Body
-import retrofit2.http.POST
-
-data class ApiResponse<T>(val success: Boolean, val message: String, val data: T?)
-data class Session(val accessToken: String, val refreshToken: String, val nama: String, val role: String)
-
-interface AuthApi {
-    @POST("auth/register") suspend fun register(@Body body: Map<String, String>): ApiResponse<Unit>
-    @POST("auth/login") suspend fun login(@Body body: Map<String, String>): ApiResponse<Session>
-    @POST("auth/refresh") suspend fun refresh(@Body body: Map<String, String>): ApiResponse<Session>
-    @POST("auth/logout") suspend fun logout(@Body body: Map<String, String>): ApiResponse<Unit>
-}
-
-internal val Context.dataStore by preferencesDataStore("session")
-internal val ACCESS = stringPreferencesKey("access")
-internal val REFRESH = stringPreferencesKey("refresh")
-private val NAMA = stringPreferencesKey("nama")
-private val ROLE = stringPreferencesKey("role")
 
 class AuthRepository(private val context: Context) {
     // 10.0.2.2 = localhost komputer jika memakai emulator
@@ -53,9 +40,4 @@ class AuthRepository(private val context: Context) {
         runCatching { api.logout(mapOf("refreshToken" to token)) }
         context.dataStore.edit { it.clear() }
     }
-
-    fun errorMessage(e: Throwable): String =
-        (e as? HttpException)?.response()?.errorBody()?.string()
-            ?.let { runCatching { JSONObject(it).getString("message") }.getOrNull() }
-            ?: "Tidak dapat terhubung ke server"
 }

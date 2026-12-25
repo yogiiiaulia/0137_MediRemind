@@ -1,4 +1,5 @@
-package com.mediremind.ui
+package com.mediremind.ui.crud
+
 
 enum class Type { TEXT, NUMBER, CHOICE }
 data class Input(val key: String, val label: String, val type: Type = Type.TEXT, val from: String = key,
@@ -17,7 +18,7 @@ fun menusFor(role: String): List<Menu> = if (role == "DOKTER") listOf(
     Menu("resep", "Resep Obat", "nama_obat", resepDetails, listOf(
         Input("id_pasien", "Pasien", Type.CHOICE, source = "pasien", createOnly = true),
         Input("nama_obat", "Nama obat"), Input("dosis", "Dosis"),
-        Input("tanggal_mulai", "Tanggal mulai (YYYY-MM-DD)"),
+        Input("tanggal_mulai", "Tanggal mulai"),
         Input("durasi_hari", "Durasi (hari)", Type.NUMBER), Input("catatan", "Catatan")),
         add = true, edit = true, delete = true),
     Menu("jadwal", "Jadwal Minum", "nama_obat", listOf("jam_minum" to "Jam", "dosis" to "Dosis"), listOf(

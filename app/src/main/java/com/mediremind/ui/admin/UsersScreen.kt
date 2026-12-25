@@ -1,5 +1,7 @@
-package com.mediremind.ui
+package com.mediremind.ui.admin
 
+import com.mediremind.data.model.User
+import com.mediremind.ui.common.validationError
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -10,7 +12,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.mediremind.data.User
 
 @Composable
 private fun Chips(options: List<String>, selected: String, onSelect: (String) -> Unit) =
@@ -75,7 +76,9 @@ private fun UserForm(user: User?, onDismiss: () -> Unit, onSave: (Map<String, St
     var email by remember { mutableStateOf(user?.email.orEmpty()) }
     var password by remember { mutableStateOf("") }
     var role by remember { mutableStateOf(user?.role ?: "PASIEN") }
-    val valid = nama.isNotBlank() && "@" in email && (user != null || password.length >= 8)
+    val error = validationError("nama", nama) ?: validationError("email", email)
+        ?: if (user == null) validationError("password", password) else null
+    val valid = error == null
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -84,6 +87,7 @@ private fun UserForm(user: User?, onDismiss: () -> Unit, onSave: (Map<String, St
             Column {
                 OutlinedTextField(nama, { nama = it }, label = { Text("Nama") })
                 OutlinedTextField(email, { email = it.trim() }, label = { Text("Email") })
+                error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 if (user == null) {
                     OutlinedTextField(password, { password = it }, label = { Text("Password (min. 8)") })
                     Chips(listOf("PASIEN", "DOKTER", "ADMIN"), role) { role = it }

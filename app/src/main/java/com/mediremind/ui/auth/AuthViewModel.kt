@@ -1,10 +1,12 @@
-package com.mediremind.ui
+package com.mediremind.ui.auth
 
+import com.mediremind.data.repository.AuthRepository
+import com.mediremind.data.repository.errorMessage
+import com.mediremind.ui.common.validationError
 import android.app.Application
 import androidx.compose.runtime.*
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.mediremind.data.AuthRepository
 import kotlinx.coroutines.launch
 
 class AuthViewModel(app: Application) : AndroidViewModel(app) {
@@ -20,7 +22,8 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun register(nama: String, email: String, password: String, role: String) {
-        if (nama.isBlank() || email.isBlank() || password.length < 8) message = "Lengkapi data, password minimal 8 karakter"
+        val error = validationError("nama", nama) ?: validationError("email", email) ?: validationError("password", password)
+        if (error != null) message = error
         else request { message = repository.register(nama, email.trim(), password, role) }
     }
 
@@ -29,7 +32,7 @@ class AuthViewModel(app: Application) : AndroidViewModel(app) {
     private fun request(block: suspend () -> Unit) = viewModelScope.launch {
         loading = true
         message = ""
-        runCatching { block() }.onFailure { message = repository.errorMessage(it) }
+        runCatching { block() }.onFailure { message = errorMessage(it) }
         loading = false
     }
 }
