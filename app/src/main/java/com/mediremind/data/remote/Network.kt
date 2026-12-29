@@ -1,5 +1,6 @@
 package com.mediremind.data.remote
 
+import com.mediremind.BuildConfig
 import com.mediremind.data.local.ACCESS
 import com.mediremind.data.local.REFRESH
 import com.mediremind.data.local.dataStore
@@ -13,7 +14,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 object Network {
-    private fun builder() = Retrofit.Builder().baseUrl("http://10.0.2.2:3000/")
+    private fun builder() = Retrofit.Builder().baseUrl(BuildConfig.BASE_URL)
         .addConverterFactory(GsonConverterFactory.create())
 
     /** Klien dengan access token dan pembaruan otomatis saat server membalas 401. */

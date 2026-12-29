@@ -6,8 +6,11 @@ plugins {
 android {
     namespace = "com.mediremind"
     compileSdk = 35
-    defaultConfig { applicationId = "com.mediremind"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1" }
-    buildFeatures { compose = true }
+    defaultConfig { applicationId = "com.mediremind"; minSdk = 26; targetSdk = 35; versionCode = 1; versionName = "0.1"
+        // Emulator: 10.0.2.2. HP asli: ganti dengan IP laptop.
+        buildConfigField("String", "BASE_URL", "\"http://10.0.2.2:3000/\"")
+    }
+    buildFeatures { compose = true; buildConfig = true }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }

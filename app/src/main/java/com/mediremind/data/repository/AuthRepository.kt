@@ -1,5 +1,6 @@
 package com.mediremind.data.repository
 
+import com.mediremind.BuildConfig
 import com.mediremind.data.local.ACCESS
 import com.mediremind.data.local.NAMA
 import com.mediremind.data.local.ROLE
@@ -16,8 +17,7 @@ import retrofit2.Retrofit
 import retrofit2.converter.gson.GsonConverterFactory
 
 class AuthRepository(private val context: Context) {
-    // 10.0.2.2 = localhost komputer jika memakai emulator
-    private val api = Retrofit.Builder().baseUrl("http://10.0.2.2:3000/")
+    private val api = Retrofit.Builder().baseUrl(BuildConfig.BASE_URL)
         .addConverterFactory(GsonConverterFactory.create()).build().create(AuthApi::class.java)
 
     val session = context.dataStore.data.map { p ->
