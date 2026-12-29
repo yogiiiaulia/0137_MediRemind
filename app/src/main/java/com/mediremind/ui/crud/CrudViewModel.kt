@@ -18,6 +18,8 @@ class CrudViewModel(app: Application) : AndroidViewModel(app) {
     var choices by mutableStateOf(emptyMap<String, List<Record>>())
         private set
     var message by mutableStateOf("")
+    private var running by mutableIntStateOf(0)
+    val loading get() = running > 0
 
     fun load(menu: Menu, query: String) = request {
         rows = repository.list(menu.path, query)
@@ -43,6 +45,8 @@ class CrudViewModel(app: Application) : AndroidViewModel(app) {
     fun exportCsv() = request { message = "Tersimpan: ${reports.save(rows)}" }
 
     private fun request(block: suspend () -> Unit) = viewModelScope.launch {
+        running++
         runCatching { block() }.onFailure { message = errorMessage(it) }
+        running--
     }
 }

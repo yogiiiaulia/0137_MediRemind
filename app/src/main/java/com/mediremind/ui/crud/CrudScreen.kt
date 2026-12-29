@@ -39,7 +39,8 @@ fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) 
         if (menu.add) Button({ form = emptyMap() }) { Text("Tambah") }
         if (menu.path == "dashboard") Button({ vm.exportCsv() }, enabled = vm.rows.isNotEmpty()) { Text("Simpan laporan CSV") }
         if (vm.message.isNotEmpty()) Text(vm.message, color = MaterialTheme.colorScheme.primary)
-        if (vm.rows.isEmpty()) Text("Belum ada data")
+        if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else if (vm.rows.isEmpty()) Text("Belum ada data")
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(vm.rows) { row ->
                 ElevatedCard(Modifier.fillMaxWidth()) {
