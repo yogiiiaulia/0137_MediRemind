@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">MediRemind</string>
+    <string name="tagline">Minum obat tepat waktu</string>
+    <string name="disclaimer">Informasi di aplikasi ini bukan pengganti konsultasi medis.</string>
+    <string name="logout">Keluar</string>
+</resources>
