@@ -1,3 +1,4 @@
+
 # MediRemind
 
 Aplikasi Android untuk membantu pasien mencatat konsumsi obat dan membantu dokter memantau kepatuhan pasien. Admin mengelola pengguna dan memverifikasi akun dokter.
@@ -14,7 +15,7 @@ Aplikasi Android untuk membantu pasien mencatat konsumsi obat dan membantu dokte
 1. Nyalakan MySQL, lalu import `schema.sql` dari repo API.
 2. Di repo API, salin `.env.example` menjadi `.env`, isi, lalu `npm install` dan `npm start`.
 3. Buka project ini di Android Studio, lalu Run di emulator.
-4. Untuk HP asli, ganti `10.0.2.2` di `AuthRepository.kt` dan `Network.kt` dengan IP laptop.
+4. Untuk HP asli, ganti BASE_URL di app/build.gradle.kts dengan IP laptop.
 
 ## Status Fitur
 
