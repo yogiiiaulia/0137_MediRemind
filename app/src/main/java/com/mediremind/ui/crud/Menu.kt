@@ -27,7 +27,8 @@ fun menusFor(role: String): List<Menu> = if (role == "DOKTER") listOf(
     Menu("dashboard", "Dashboard Kepatuhan", "nama",
         listOf("diminum" to "Diminum", "target" to "Target", "persen" to "Persen", "kategori" to "Kategori"), search = false),
 ) else listOf(
-    Menu("jadwal/hari-ini", "Jadwal Hari Ini", "nama_obat", listOf("jam_minum" to "Jam", "dosis" to "Dosis"), search = false),
+    Menu("jadwal/hari-ini", "Jadwal Hari Ini", "nama_obat",
+        listOf("jam_minum" to "Jam", "dosis" to "Dosis", "status" to "Status"), search = false),
     Menu("log", "Riwayat", "nama_obat", listOf("tanggal" to "Tanggal", "jam_minum" to "Jam", "catatan" to "Catatan"),
         listOf(Input("catatan", "Catatan")), edit = true, delete = true),
     Menu("resep", "Resep Saya", "nama_obat", resepDetails.drop(1)),
