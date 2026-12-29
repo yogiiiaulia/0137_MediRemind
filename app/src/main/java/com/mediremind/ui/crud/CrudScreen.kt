@@ -13,9 +13,17 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import java.time.LocalDate
+
+private fun complianceColor(category: String) = when (category) {
+    "Baik" -> Color(0xFF2E7D32)
+    "Cukup" -> Color(0xFFB26A00)
+    "Rendah" -> Color(0xFFC62828)
+    else -> Color.Gray
+}
 
 @Composable
 fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) {
@@ -37,7 +45,12 @@ fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) 
                 ElevatedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(row.text(menu.heading), style = MaterialTheme.typography.titleMedium)
-                        menu.details.forEach { (key, label) -> Text("$label: ${row.text(key).ifEmpty { "-" }}") }
+                        menu.details.forEach { (key, label) ->
+                            val value = row.text(key).ifEmpty { "-" }
+                            if (key == "kategori") Text("$label: $value", color = complianceColor(value),
+                                style = MaterialTheme.typography.titleMedium)
+                            else Text("$label: $value")
+                        }
                         Row {
                             if (menu.edit) TextButton({ form = row }) { Text("Ubah") }
                             if (menu.delete) TextButton({ deleting = row }) { Text("Hapus") }
