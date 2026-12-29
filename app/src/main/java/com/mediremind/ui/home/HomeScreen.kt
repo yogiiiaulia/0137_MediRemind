@@ -3,7 +3,7 @@ package com.mediremind.ui.home
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -26,6 +26,7 @@ fun HomeScreen(session: Session, onOpen: (String) -> Unit, onLogout: () -> Unit)
         else -> menusFor(session.role).map { it.path to it.title }
     }
     val role = session.role.lowercase().replaceFirstChar { it.uppercase() }
+    var confirmLogout by remember { mutableStateOf(false) }
     Page("Halo, ${session.nama}", subtitle = "Masuk sebagai $role") {
         items.forEach { (route, title) ->
             ElevatedCard(Modifier.fillMaxWidth().clickable { onOpen(route) }) {
@@ -40,6 +41,13 @@ fun HomeScreen(session: Session, onOpen: (String) -> Unit, onLogout: () -> Unit)
             }
         }
         Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.logout)) }
+        OutlinedButton(onClick = { confirmLogout = true }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.logout)) }
     }
+    if (confirmLogout) AlertDialog(
+        onDismissRequest = { confirmLogout = false },
+        title = { Text("Keluar dari akun?") },
+        text = { Text("Kamu harus login lagi untuk membuka aplikasi.") },
+        confirmButton = { TextButton({ confirmLogout = false; onLogout() }) { Text("Ya, keluar") } },
+        dismissButton = { TextButton({ confirmLogout = false }) { Text("Batal") } },
+    )
 }
