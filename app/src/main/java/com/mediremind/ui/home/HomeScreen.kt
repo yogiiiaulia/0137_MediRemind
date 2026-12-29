@@ -1,18 +1,22 @@
 package com.mediremind.ui.home
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.mediremind.R
 import com.mediremind.data.model.Session
 import com.mediremind.ui.common.Page
 import com.mediremind.ui.crud.menusFor
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.unit.dp
+
+private val icons = mapOf(
+    "users" to "👥", "pasien" to "🧑‍⚕️", "resep" to "💊", "jadwal" to "⏰", "dashboard" to "📊",
+    "laporan" to "📁", "jadwal/hari-ini" to "📅", "log" to "📝", "profil" to "👤",
+)
 
 @Composable
 fun HomeScreen(session: Session, onOpen: (String) -> Unit, onLogout: () -> Unit) {
@@ -21,13 +25,21 @@ fun HomeScreen(session: Session, onOpen: (String) -> Unit, onLogout: () -> Unit)
         "DOKTER" -> menusFor(session.role).map { it.path to it.title } + ("laporan" to "Laporan Tersimpan")
         else -> menusFor(session.role).map { it.path to it.title }
     }
-    Page("Halo, ${session.nama}") {
+    val role = session.role.lowercase().replaceFirstChar { it.uppercase() }
+    Page("Halo, ${session.nama}", subtitle = "Masuk sebagai $role") {
         items.forEach { (route, title) ->
             ElevatedCard(Modifier.fillMaxWidth().clickable { onOpen(route) }) {
-                Text("$title  →", Modifier.padding(20.dp), style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = MaterialTheme.shapes.medium) {
+                        Text(icons[route].orEmpty(), Modifier.padding(12.dp), style = MaterialTheme.typography.titleLarge)
+                    }
+                    Spacer(Modifier.width(16.dp))
+                    Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Text("›", style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.primary)
+                }
             }
         }
-        Text("Informasi di aplikasi ini bukan pengganti konsultasi medis.", style = MaterialTheme.typography.bodySmall)
-        OutlinedButton(onClick = onLogout) { Text("Logout") }
+        Text(stringResource(R.string.disclaimer), style = MaterialTheme.typography.bodySmall)
+        OutlinedButton(onClick = onLogout, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.logout)) }
     }
 }
