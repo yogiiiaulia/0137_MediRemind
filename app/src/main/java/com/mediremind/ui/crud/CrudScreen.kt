@@ -37,7 +37,7 @@ fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) 
     Column(Modifier.fillMaxSize().systemBarsPadding().padding(16.dp), Arrangement.spacedBy(8.dp)) {
         TextButton(onBack) { Text("← Kembali") }
         Text(menu.title, style = MaterialTheme.typography.headlineSmall)
-        if (menu.search) OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text("Cari") })
+        if (menu.search) OutlinedTextField(query, { query = it }, Modifier.fillMaxWidth(), label = { Text(if (menu.path == "log") "Cari obat atau tanggal (YYYY-MM-DD)" else "Cari") })
         if (menu.add) Button({ form = emptyMap() }) { Text("Tambah") }
         if (menu.path == "dashboard") Button({ vm.exportCsv() }, enabled = vm.rows.isNotEmpty()) { Text("Simpan laporan CSV") }
         if (vm.message.isNotEmpty()) Text(vm.message, color = MaterialTheme.colorScheme.primary)
