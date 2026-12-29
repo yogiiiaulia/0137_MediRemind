@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -25,6 +26,7 @@ private fun complianceColor(category: String) = when (category) {
     else -> Color.Gray
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) {
     var query by remember { mutableStateOf("") }
@@ -41,25 +43,27 @@ fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) 
         if (vm.message.isNotEmpty()) Text(vm.message, color = MaterialTheme.colorScheme.primary)
         if (vm.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
         else if (vm.rows.isEmpty()) Text("Belum ada data")
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(vm.rows) { row ->
-                ElevatedCard(Modifier.fillMaxWidth()) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(row.text(menu.heading), style = MaterialTheme.typography.titleMedium)
-                        menu.details.forEach { (key, label) ->
-                            val value = row.text(key).ifEmpty { "-" }
-                            if (key == "kategori") Text("$label: $value", color = complianceColor(value),
-                                style = MaterialTheme.typography.titleMedium)
-                            else Text("$label: $value")
-                        }
-                        Row {
-                            if (menu.edit) TextButton({ form = row }) { Text("Ubah") }
-                            if (menu.delete) TextButton({ deleting = row }) { Text("Hapus") }
-                        }
-                        if (menu.path == "jadwal/hari-ini") {
-                            val done = row["id_log"] != null
-                            Button({ vm.confirmDose(menu, row.text("id").toInt()) }, enabled = !done) {
-                                Text(if (done) "Sudah diminum ✓" else "Konfirmasi sudah minum")
+        PullToRefreshBox(isRefreshing = vm.loading, onRefresh = { vm.load(menu, query) }, modifier = Modifier.weight(1f)) {
+            LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(vm.rows) { row ->
+                    ElevatedCard(Modifier.fillMaxWidth()) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text(row.text(menu.heading), style = MaterialTheme.typography.titleMedium)
+                            menu.details.forEach { (key, label) ->
+                                val value = row.text(key).ifEmpty { "-" }
+                                if (key == "kategori") Text("$label: $value", color = complianceColor(value),
+                                    style = MaterialTheme.typography.titleMedium)
+                                else Text("$label: $value")
+                            }
+                            Row {
+                                if (menu.edit) TextButton({ form = row }) { Text("Ubah") }
+                                if (menu.delete) TextButton({ deleting = row }) { Text("Hapus") }
+                            }
+                            if (menu.path == "jadwal/hari-ini") {
+                                val done = row["id_log"] != null
+                                Button({ vm.confirmDose(menu, row.text("id").toInt()) }, enabled = !done) {
+                                    Text(if (done) "Sudah diminum ✓" else "Konfirmasi sudah minum")
+                                }
                             }
                         }
                     }
