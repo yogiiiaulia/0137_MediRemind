@@ -39,7 +39,7 @@ fun UsersScreen(onBack: () -> Unit, vm: UserViewModel = viewModel()) {
         Text(vm.message)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(vm.users, key = { it.id }) { user ->
-                Card(Modifier.fillMaxWidth()) {
+                ElevatedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp)) {
                         Text(user.nama, style = MaterialTheme.typography.titleMedium)
                         Text("${user.email}\n${user.role} • ${user.status}")

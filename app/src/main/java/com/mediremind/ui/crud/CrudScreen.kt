@@ -34,7 +34,7 @@ fun CrudScreen(menu: Menu, onBack: () -> Unit, vm: CrudViewModel = viewModel()) 
         if (vm.rows.isEmpty()) Text("Belum ada data")
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(vm.rows) { row ->
-                Card(Modifier.fillMaxWidth()) {
+                ElevatedCard(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(16.dp)) {
                         Text(row.text(menu.heading), style = MaterialTheme.typography.titleMedium)
                         menu.details.forEach { (key, label) -> Text("$label: ${row.text(key).ifEmpty { "-" }}") }
